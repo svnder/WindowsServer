@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechCorp OÜ — siseveeb</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f0f2f5; color: #1a1a2e; }
+  .topbar { background: #003366; color: #fff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar h1 { font-size: 18px; font-weight: 600; letter-spacing: 0.5px; }
+  .topbar .sub { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+  .clock { font-size: 20px; font-weight: 600; text-align: right; }
+  .clock-date { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+  .nav { background: #00224d; display: flex; gap: 2px; padding: 0 24px; }
+  .nav a { color: #cce0ff; font-size: 13px; padding: 10px 16px; text-decoration: none; border-bottom: 2px solid transparent; cursor: pointer; }
+  .nav a:hover, .nav a.active { color: #fff; border-bottom-color: #4da6ff; }
+  .ticker { background: #00224d; color: #cce0ff; font-size: 12px; padding: 6px 24px; overflow: hidden; white-space: nowrap; }
+  .ticker span { display: inline-block; animation: ticker 35s linear infinite; }
+  @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+  .main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+  .card { background: #fff; border-radius: 8px; border: 1px solid #dde3ed; padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; font-weight: 600; color: #003366; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #eef0f5; }
+  .notice { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f2f5; }
+  .notice:last-child { border-bottom: none; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #003366; margin-top: 5px; flex-shrink: 0; }
+  .dot.urgent { background: #c0392b; }
+  .dot.info { background: #2980b9; }
+  .notice p { font-size: 13px; color: #333; line-height: 1.5; }
+  .notice small { color: #888; font-size: 11px; }
+  .search { width: 100%; padding: 8px 12px; border: 1px solid #dde3ed; border-radius: 6px; font-size: 13px; margin-bottom: 12px; outline: none; }
+  .search:focus { border-color: #003366; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: #f7f9fc; border-radius: 6px; padding: 12px; text-align: center; }
+  .stat .num { font-size: 22px; font-weight: 700; color: #003366; }
+  .stat .lbl { font-size: 11px; color: #888; margin-top: 2px; }
+  .server-status { margin-top: 12px; font-size: 12px; color: #27ae60; display: flex; align-items: center; gap: 6px; }
+  .status-indicator { width: 8px; height: 8px; border-radius: 50%; background: #27ae60; }
+  .weather { display: flex; align-items: center; gap: 16px; padding: 10px 0; }
+  .temp { font-size: 32px; font-weight: 700; color: #003366; }
+  .weather-desc p { font-weight: 500; font-size: 14px; }
+  .weather-desc small { color: #888; font-size: 12px; display: block; margin-top: 2px; }
+  .employee { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f2f5; }
+  .employee:last-child { border-bottom: none; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; flex-shrink: 0; }
+  .employee-info p { font-size: 13px; font-weight: 500; }
+  .employee-info small { font-size: 11px; color: #888; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; margin-left: auto; flex-shrink: 0; }
+  .online { background: #27ae60; }
+  .away { background: #f39c12; }
+  .offline { background: #bdc3c7; }
+  .links a { display: block; font-size: 13px; color: #003366; padding: 7px 0; border-bottom: 1px solid #f0f2f5; text-decoration: none; }
+  .links a:hover { color: #0066cc; }
+  .links a:last-child { border-bottom: none; }
+  .footer { text-align: center; font-size: 11px; color: #aaa; padding: 24px; }
+  @media (max-width: 700px) { .main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>TechCorp OÜ — siseveeb</h1>
+    <div class="sub">Tallinn, Eesti &nbsp;|&nbsp; Ainult töötajatele</div>
+  </div>
+  <div>
+    <div class="clock" id="clock"></div>
+    <div class="clock-date" id="date"></div>
+  </div>
+</div>
+
+<div class="nav">
+  <a class="active">Avaleht</a>
+  <a>Dokumendid</a>
+  <a>IT tugi</a>
+  <a>Puhkused</a>
+  <a>Kontaktid</a>
+</div>
+
+<div class="ticker">
+  <span>
+    Teade: Reede koosolek kell 10:00 &nbsp;&nbsp;&nbsp;
+    IT: Paroolid tuleb uuendada 30 päeva jooksul &nbsp;&nbsp;&nbsp;
+    Uus töötaja: Mari Tamm liitub meeskonnaga esmaspäeval &nbsp;&nbsp;&nbsp;
+    Liftis remont: kasutage treppe 3.–5. korrusel &nbsp;&nbsp;&nbsp;
+    Q1 finantsaruanne on saadaval dokumendihaldussüsteemis &nbsp;&nbsp;&nbsp;
+  </span>
+</div>
+
+<div class="main">
+  <div>
+
+    <!-- Teated -->
+    <div class="card">
+      <h2>Teated</h2>
+      <input class="search" type="text" placeholder="Otsi teateid..." oninput="filterNotices(this.value)" />
+      <div id="notices">
+        <div class="notice" data-text="reede mai koosolek konverentsisaal personaliosakond">
+          <div class="dot urgent"></div>
+          <div>
+            <p>Reede 2. mai koosolek kell 10:00 konverentsisaalis A. Kohustuslik kõigile osakonnajuhatajatele.</p>
+            <small>Täna, 09:15 — Personaliosakond</small>
+          </div>
+        </div>
+        <div class="notice" data-text="IT parool uuendada turvalisus">
+          <div class="dot urgent"></div>
+          <div>
+            <p>IT tuletab meelde: kõik paroolid tuleb uuendada järgmise 30 päeva jooksul vastavalt turvalisuse nõuetele.</p>
+            <small>Eile — IT osakond</small>
+          </div>
+        </div>
+        <div class="notice" data-text="uus töötaja mari tamm meeskond personaliosakond">
+          <div class="dot info"></div>
+          <div>
+            <p>Uus töötaja Mari Tamm liitub meeskonnaga esmaspäeval. Palume kõigil teda tervitada.</p>
+            <small>26. apr — Personaliosakond</small>
+          </div>
+        </div>
+        <div class="notice" data-text="Q1 finantsaruanne dokumendihaldus finantsosakond">
+          <div class="dot"></div>
+          <div>
+            <p>Q1 finantsaruanne on saadaval dokumendihaldussüsteemis. Vaadake läbi enne neljapäeva.</p>
+            <small>25. apr — Finantsosakond</small>
+          </div>
+        </div>
+        <div class="notice" data-text="lift remont trepid korrused hooldus">
+          <div class="dot"></div>
+          <div>
+            <p>Liftis toimub remont 28. apr – 2. mai. Palume kasutada treppe 3.–5. korrusel.</p>
+            <small>24. apr — Haldusosakond</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Serveri olek -->
+    <div class="card">
+      <h2>Serveri olek</h2>
+      <div class="stat-grid">
+        <div class="stat"><div class="num" id="cpu">--</div><div class="lbl">CPU kasutus</div></div>
+        <div class="stat"><div class="num" id="ram">--</div><div class="lbl">RAM kasutus</div></div>
+        <div class="stat"><div class="num">99.9%</div><div class="lbl">Uptime</div></div>
+        <div class="stat"><div class="num" id="online-count">13</div><div class="lbl">Kasutajat online</div></div>
+      </div>
+      <div class="server-status">
+        <div class="status-indicator"></div>
+        Kõik süsteemid töötavad normaalselt &mdash; lab.local
+      </div>
+    </div>
+
+  </div>
+
+  <div>
+
+    <!-- Ilm -->
+    <div class="card">
+      <h2>Ilm &mdash; Tallinn</h2>
+      <div class="weather">
+        <div class="temp">8°C</div>
+        <div class="weather-desc">
+          <p>Pilves</p>
+          <small>Tuul: 5 m/s lääne</small>
+          <small>Niiskus: 72%</small>
+          <small>Õhurõhk: 1018 hPa</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Töötajad -->
+    <div class="card">
+      <h2>Töötajad online</h2>
+      <div class="employee">
+        <div class="avatar" style="background:#003366">JK</div>
+        <div class="employee-info"><p>Jaan Kask</p><small>IT administraator</small></div>
+        <div class="status-dot online" title="Online"></div>
+      </div>
+      <div class="employee">
+        <div class="avatar" style="background:#c0392b">KL</div>
+        <div class="employee-info"><p>Kadri Lepik</p><small>Finantsjuht</small></div>
+        <div class="status-dot online" title="Online"></div>
+      </div>
+      <div class="employee">
+        <div class="avatar" style="background:#27ae60">MT</div>
+        <div class="employee-info"><p>Mati Tamm</p><small>Müügijuht</small></div>
+        <div class="status-dot away" title="Eemal"></div>
+      </div>
+      <div class="employee">
+        <div class="avatar" style="background:#8e44ad">AV</div>
+        <div class="employee-info"><p>Anu Vaher</p><small>Personalijuht</small></div>
+        <div class="status-dot online" title="Online"></div>
+      </div>
+      <div class="employee">
+        <div class="avatar" style="background:#888">PO</div>
+        <div class="employee-info"><p>Peeter Org</p><small>Arendaja</small></div>
+        <div class="status-dot offline" title="Offline"></div>
+      </div>
+    </div>
+
+    <!-- Kiirlingid -->
+    <div class="card">
+      <h2>Kiirlingid</h2>
+      <div class="links">
+        <a href="#">Puhkusekalender</a>
+        <a href="#">Dokumendihaldus</a>
+        <a href="#">IT tugi &mdash; helpdesk@techcorp.ee</a>
+        <a href="#">Tööajagraafik</a>
+        <a href="#">VPN juhend</a>
+        <a href="#">Sisekord ja eeskirjad</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  TechCorp OÜ siseveeb &mdash; Konfidentsiaalne &mdash; Ainult töötajatele
+</div>
+
+<script>
+  function pad(n) { return n < 10 ? '0' + n : n; }
+
+  function updateClock() {
+    var d = new Date();
+    document.getElementById('clock').textContent =
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    var days = ['pühapäev','esmaspäev','teisipäev','kolmapäev','neljapäev','reede','laupäev'];
+    var months = ['jaanuar','veebruar','märts','aprill','mai','juuni','juuli','august','september','oktoober','november','detsember'];
+    document.getElementById('date').textContent =
+      days[d.getDay()] + ', ' + d.getDate() + '. ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  function updateStats() {
+    document.getElementById('cpu').textContent = Math.round(15 + Math.random() * 20) + '%';
+    document.getElementById('ram').textContent = Math.round(55 + Math.random() * 10) + '%';
+  }
+  updateStats();
+  setInterval(updateStats, 3000);
+
+  function filterNotices(q) {
+    var notices = document.querySelectorAll('#notices .notice');
+    notices.forEach(function(n) {
+      var text = n.dataset.text + ' ' + n.querySelector('p').textContent;
+      n.style.display = text.toLowerCase().includes(q.toLowerCase()) ? 'flex' : 'none';
+    });
+  }
+</script>
+
+</body>
+</html>
